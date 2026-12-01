@@ -499,8 +499,8 @@ export default function ReservationList({
                       <p className="text-xs text-slate-500 italic">รวมภาษีมูลค่าเพิ่มแล้ว</p>
                     </div>
                     <p className="text-2xl font-black text-blue-400">
-                      ฿{Number(selectedReservation.totalPrice).toLocaleString()}
-                    </p>
+                                          ฿{Number(selectedReservation.totalPrice).toFixed(2).toLocaleString()}
+                                        </p>
                   </div>
                 </div>
               </div>
