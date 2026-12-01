@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
+import { syncExpiredReservationStatuses } from "@/lib/reservation-status";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,12 @@ export async function GET(req: NextRequest) {
 
   try {
     const now = new Date();
+
+    // Sync expired statuses on every dashboard load so DB status stays accurate
+    // between daily cron runs (Vercel free tier limit: 1 cron/day)
+    await prisma.$transaction(async (tx) => {
+      await syncExpiredReservationStatuses(tx, now);
+    });
 
     // 1. Stats Data (Unaffected by pagination/search)
     const [total, active, expired] = await Promise.all([
